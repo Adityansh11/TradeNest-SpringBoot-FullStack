@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeNest | Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">TradeNest</div>
+        <h1>Welcome back</h1>
+        <p class="auth-subtitle">Log in to your virtual trading account</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" autocomplete="username" required maxlength="60">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" autocomplete="current-password" required maxlength="100">
+            </div>
+            <button type="submit" class="auth-btn" id="loginBtn">Log in</button>
+            <p class="auth-message" id="message" role="alert"></p>
+        </form>
+        <p class="auth-footer">New here? <a href="register.html">Create an account</a></p>
+    </div>
+</div>
+<script src="core.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

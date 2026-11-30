@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeNest | Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">TradeNest</div>
+        <h1>Create account</h1>
+        <p class="auth-subtitle">Start with &#8377;1,00,000 of virtual cash</p>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="name">Full name</label>
+                <input type="text" id="name" maxlength="60" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm">Confirm password</label>
+                <input type="password" id="confirm" minlength="8" maxlength="72" autocomplete="new-password" required>
+            </div>
+            <p class="auth-subtitle">8+ characters with at least one letter and one number.</p>
+            <button type="submit" class="auth-btn" id="registerBtn">Create account</button>
+            <p class="auth-message" id="message" role="alert"></p>
+        </form>
+        <p class="auth-footer">Already registered? <a href="login.html">Log in</a></p>
+    </div>
+</div>
+<script src="core.js"></script>
+<script src="register.js"></script>
+</body>
+</html>

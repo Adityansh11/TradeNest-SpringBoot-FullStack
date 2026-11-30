@@ -1,0 +1,106 @@
+# docker compose up --build        (after: cp .env.example .env and set the secrets)
+# Gateway + UI:   http://localhost:8080
+# Direct service ports are published for learning/debugging; remove them for a real deployment.
+x-common-env: &common-env
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  INTERNAL_KEY: ${INTERNAL_KEY:?set INTERNAL_KEY in .env}
+  DB_USER: tradenest
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tradenest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradenest"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  auth-service:
+    build: { context: ., args: { MODULE: auth-service } }
+    ports: ["8081:8081"]
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:postgresql://postgres:5432/authdb
+      PORT: "8081"
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-false}
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck: &hc
+      test: ["CMD-SHELL", "curl -fs http://localhost:$$PORT/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 25s
+    restart: unless-stopped
+
+  market-service:
+    build: { context: ., args: { MODULE: market-service } }
+    ports: ["8082:8082"]
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:postgresql://postgres:5432/marketdb
+      MARKET_TICK_MS: ${MARKET_TICK_MS:-3000}
+      MARKET_SIM_MINUTES: ${MARKET_SIM_MINUTES:-3}
+      PORT: "8082"
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck: *hc
+    restart: unless-stopped
+
+  trading-service:
+    build: { context: ., args: { MODULE: trading-service } }
+    ports: ["8083:8083"]
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:postgresql://postgres:5432/tradingdb
+      MARKET_URL: http://market-service:8082
+      PORT: "8083"
+    depends_on:
+      postgres: { condition: service_healthy }
+      market-service: { condition: service_healthy }
+    healthcheck: *hc
+    restart: unless-stopped
+
+  analytics-service:
+    build: { context: ., args: { MODULE: analytics-service } }
+    ports: ["8084:8084"]
+    environment:
+      <<: *common-env
+      MARKET_URL: http://market-service:8082
+      TRADING_URL: http://trading-service:8083
+      PORT: "8084"
+    depends_on:
+      market-service: { condition: service_healthy }
+      trading-service: { condition: service_healthy }
+    healthcheck: *hc
+    restart: unless-stopped
+
+  api-gateway:
+    build: { context: ., args: { MODULE: api-gateway } }
+    ports: ["8080:8080"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      AUTH_URL: http://auth-service:8081
+      MARKET_URL: http://market-service:8082
+      TRADING_URL: http://trading-service:8083
+      ANALYTICS_URL: http://analytics-service:8084
+      PORT: "8080"
+    depends_on:
+      auth-service: { condition: service_healthy }
+      market-service: { condition: service_healthy }
+      trading-service: { condition: service_healthy }
+      analytics-service: { condition: service_healthy }
+    healthcheck: *hc
+    restart: unless-stopped
+
+volumes:
+  pgdata:

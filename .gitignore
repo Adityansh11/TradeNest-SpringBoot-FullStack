@@ -1,8 +1,8 @@
-node_modules/
 target/
-dist/
-build/
+data/
+logs/
 .env
 .idea/
+*.iml
 .vscode/
-backend/data/
+*.log
